@@ -1,0 +1,81 @@
+---
+import { sanityClient, urlFor, type TestimonialItem } from '../lib/sanity';
+import { DEFAULT_TESTIMONIALS } from '../data/airConditionerData';
+
+let testimonials: TestimonialItem[] = DEFAULT_TESTIMONIALS;
+
+try {
+  const cmsItems = await sanityClient.fetch<
+    Array<{
+      name?: string;
+      location?: string;
+      quote?: string;
+      rating?: number;
+      avatar?: unknown;
+    }>
+  >(`*[_type == "testimonial"] | order(_createdAt asc)`);
+
+  if (Array.isArray(cmsItems) && cmsItems.length > 0) {
+    testimonials = cmsItems.map((item, i) => ({
+      name: item.name || DEFAULT_TESTIMONIALS[i % DEFAULT_TESTIMONIALS.length].name,
+      location: item.location || 'Việt Nam',
+      quote: item.quote || '',
+      avatarUrl: item.avatar
+        ? urlFor(item.avatar).width(150).url()
+        : DEFAULT_TESTIMONIALS[i % DEFAULT_TESTIMONIALS.length].avatarUrl,
+      fallbackText: 'KH',
+      rating: Number(item.rating) || 5,
+    }));
+  }
+} catch (e) {
+  console.error('Không thể tải đánh giá khách hàng từ Sanity:', e);
+}
+---
+
+<!-- 6. KHÁCH HÀNG NÓI VỀ CHÚNG TÔI -->
+<section class="py-16 bg-slate-50/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between mb-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-mitsu-red">Đánh giá thực tế</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">KHÁCH HÀNG NÓI VỀ CHÚNG TÔI</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {testimonials.map((t) => (
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/70 shadow-card flex flex-col justify-between">
+          <div class="flex items-start gap-4">
+            <img
+              src={t.avatarUrl}
+              data-fallback={`https://placehold.co/100x100/e2e8f0/475569?text=${t.fallbackText}`}
+              alt={t.name}
+              class="w-14 h-14 rounded-full object-cover border-2 border-slate-100 shrink-0 testimonial-avatar"
+            />
+            <div>
+              <p class="text-sm text-slate-600 italic leading-relaxed">“{t.quote}”</p>
+            </div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <div class="font-display font-bold text-sm text-slate-900">{t.name}</div>
+              <div class="text-xs text-slate-400">{t.location}</div>
+            </div>
+            <div class="flex items-center text-amber-400 gap-0.5 text-sm">
+              {'★'.repeat(Math.min(5, Math.max(1, t.rating)))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('img.testimonial-avatar').forEach((img) => {
+    img.addEventListener('error', () => {
+      const fb = img.getAttribute('data-fallback');
+      if (fb && img.src !== fb) img.src = fb;
+    });
+  });
+</script>

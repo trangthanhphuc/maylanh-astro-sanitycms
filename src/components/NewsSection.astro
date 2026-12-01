@@ -1,0 +1,92 @@
+---
+import { sanityClient, urlFor, type NewsArticleItem } from '../lib/sanity';
+import { DEFAULT_NEWS } from '../data/airConditionerData';
+
+let articles: NewsArticleItem[] = DEFAULT_NEWS;
+
+try {
+  const cmsPosts = await sanityClient.fetch<
+    Array<{
+      title?: string;
+      tag?: string;
+      publishedAt?: string;
+      mainImage?: unknown;
+      slug?: { current?: string };
+    }>
+  >(`*[_type == "post"] | order(publishedAt desc)[0...4]`);
+
+  if (Array.isArray(cmsPosts) && cmsPosts.length > 0) {
+    articles = cmsPosts.map((post, idx) => {
+      const base = DEFAULT_NEWS[idx % DEFAULT_NEWS.length];
+      return {
+        title: post.title || base.title,
+        tag: post.tag || base.tag,
+        tagColorClass: base.tagColorClass,
+        date: post.publishedAt
+          ? new Date(post.publishedAt).toLocaleDateString('vi-VN')
+          : base.date,
+        imageUrl: post.mainImage ? urlFor(post.mainImage).width(600).url() : base.imageUrl,
+        fallbackText: base.fallbackText,
+        slug: post.slug?.current,
+      };
+    });
+  }
+} catch (e) {
+  console.error('Không thể tải tin tức từ Sanity:', e);
+}
+---
+
+<!-- 7. TIN TỨC & KIẾN THỨC CHỌN MUA -->
+<section id="news-section" class="py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-mitsu-red">Cẩm nang & Ưu đãi</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">TIN TỨC & SỰ KIỆN</h2>
+      </div>
+      <a href="#news-section" id="news-view-all-btn" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-mitsu-red transition-colors">
+        <span>Xem tất cả</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {articles.map((art) => (
+        <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col">
+          <div class="relative h-44 overflow-hidden bg-slate-100">
+            <img
+              src={art.imageUrl}
+              data-fallback={`https://placehold.co/600x400/e2e8f0/1e293b?text=${art.fallbackText}`}
+              alt={art.title}
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 news-thumb"
+            />
+            <span class={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold ${art.tagColorClass}`}>
+              {art.tag}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-mitsu-red transition-colors line-clamp-2 leading-snug">
+              {art.title}
+            </h3>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+              <span>{art.date}</span>
+              <span class="text-mitsu-red font-semibold">Đọc tiếp →</span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.getElementById('news-view-all-btn')?.addEventListener('click', () => {
+    window.showToast?.('Đang hiển thị tất cả bài viết cẩm nang mới nhất!');
+  });
+  document.querySelectorAll('img.news-thumb').forEach((img) => {
+    img.addEventListener('error', () => {
+      const fb = img.getAttribute('data-fallback');
+      if (fb && img.src !== fb) img.src = fb;
+    });
+  });
+</script>

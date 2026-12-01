@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+
+  --color-mitsu-red: #E60012;
+  --color-mitsu-redDark: #C4000F;
+  --color-mitsu-navy: #0B2239;
+  --color-mitsu-navyDark: #09131F;
+  --color-mitsu-slate: #F8FAFC;
+
+  --color-zalo: #0068FF;
+  --color-zalo-dark: #0052CC;
+
+  --shadow-soft: 0 10px 40px -10px rgba(11, 34, 57, 0.08);
+  --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: #1E293B;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes breezeFlow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(6px) scale(1.03);
+    opacity: 0.85;
+  }
+}
+
+.animate-breeze {
+  animation: breezeFlow 4s ease-in-out infinite;
+}
+
+input[type="range"].mitsu-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].mitsu-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #E60012;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(230, 0, 18, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].mitsu-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

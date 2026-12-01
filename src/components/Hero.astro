@@ -1,0 +1,205 @@
+---
+import { sanityClient, urlFor } from '../lib/sanity';
+import { DEFAULT_HERO_SLIDES } from '../data/airConditionerData';
+
+let banner: { badge?: string; title?: string; subtitle?: string; image?: unknown } | null = null;
+
+try {
+  banner = await sanityClient.fetch(`*[_type == "banner"][0]`);
+} catch (e) {
+  console.error('Không thể tải banner từ Sanity:', e);
+}
+
+const heroImageUrl = banner?.image
+  ? urlFor(banner.image).width(1920).url()
+  : null;
+
+const slides = banner?.title
+  ? [
+      {
+        badge: banner.badge || DEFAULT_HERO_SLIDES[0].badge,
+        titleHtml: `${banner.title}${banner.subtitle ? ` <br class="hidden sm:inline"><span class="text-[#0B2239]">${banner.subtitle}</span>` : ''}`,
+      },
+      ...DEFAULT_HERO_SLIDES.slice(1),
+    ]
+  : DEFAULT_HERO_SLIDES;
+---
+
+<!-- 2. HERO BANNER SLIDER -->
+<section class="relative overflow-hidden bg-gradient-to-br from-[#F1F6FA] via-[#E8F1F8] to-[#DCE8F2] border-b border-slate-200/60">
+  {heroImageUrl ? (
+    <img
+      src={heroImageUrl}
+      alt="Banner Mitsubishi Electric"
+      class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-25"
+    />
+  ) : (
+    <svg class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-65" viewBox="0 0 1440 560" fill="none" preserveAspectRatio="xMidYMid slice">
+      <circle cx="460" cy="140" r="190" fill="url(#sunGlow)" />
+      <path d="M120 560L455 185C470 168 495 168 510 185L860 560H120Z" fill="url(#fujiGradient)" />
+      <path d="M455 185C470 168 495 168 510 185L572 254L542 246L518 265L485 242L452 263L428 245L395 256L455 185Z" fill="#FFFFFF" fill-opacity="0.9" />
+      <rect y="470" width="1440" height="90" fill="#E2E8F0" fill-opacity="0.5" />
+      <defs>
+        <radialGradient id="sunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(460 140) rotate(90) scale(190)">
+          <stop stop-color="#FFFFFF" stop-opacity="0.95" />
+          <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="fujiGradient" x1="482" y1="170" x2="482" y2="560" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#94B3D1" stop-opacity="0.45" />
+          <stop offset="1" stop-color="#CBD5E1" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )}
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 relative z-10">
+    <div id="hero-slides-container" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-6 text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-mitsu-red text-white text-xs font-bold tracking-wider uppercase shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+          <span id="hero-badge">{slides[0].badge}</span>
+        </div>
+
+        <h1 id="hero-title" class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-slate-900 leading-[1.18] tracking-tight">
+          <Fragment set:html={slides[0].titleHtml} />
+        </h1>
+
+        <div id="hero-features" class="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm font-medium text-slate-700">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-mitsu-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Tiết kiệm điện năng
+          </span>
+          <span class="text-slate-300">•</span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-mitsu-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            Vận hành siêu êm
+          </span>
+          <span class="text-slate-300">•</span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-mitsu-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            Lọc khí Plasma Quad
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#products-section" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-mitsu-red hover:bg-mitsu-redDark text-white font-semibold text-sm shadow-lg shadow-red-600/25 transition-all hover:-translate-y-0.5">
+            <span>Khám phá sản phẩm</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#advisor-section" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-white text-slate-800 border border-slate-200/90 font-semibold text-sm shadow-sm transition-all hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-mitsu-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+            <span>Tư vấn chọn công suất</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 relative">
+        <div class="absolute -top-3 right-2 sm:right-4 z-20 bg-white/95 backdrop-blur-md border border-slate-200/80 px-4 py-2.5 rounded-2xl shadow-soft flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-mitsu-red to-red-700 text-white flex items-center justify-center font-display font-black text-xs">
+            5★
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-sm italic text-slate-900 tracking-tight">INVERTER</div>
+            <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tiết kiệm điện vượt trội</div>
+          </div>
+        </div>
+
+        <div class="relative mx-auto max-w-lg pt-6 pb-4">
+          <div class="relative z-10 bg-gradient-to-b from-white via-slate-50 to-slate-200/90 rounded-2xl p-6 shadow-[0_25px_50px_-12px_rgba(11,34,57,0.22)] border border-white">
+            <div class="h-1.5 w-4/5 mx-auto bg-slate-200 rounded-full mb-4"></div>
+            <div class="flex items-center justify-between px-3 mb-5">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 100 88" fill="none">
+                  <polygon points="50,2 66.5,30.5 50,59 33.5,30.5" fill="#E60012"/>
+                  <polygon points="50,59 33.5,87.5 0.5,87.5 17,59" fill="#E60012"/>
+                  <polygon points="50,59 83,59 99.5,87.5 66.5,87.5" fill="#E60012"/>
+                </svg>
+                <span class="text-[9px] font-bold tracking-wider text-slate-600">MITSUBISHI ELECTRIC</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-400 font-mono text-xs font-bold tracking-widest">24°C</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+            </div>
+            <div class="h-5 bg-gradient-to-r from-slate-200 via-white to-slate-200 rounded-b-xl border-t border-slate-300/70 shadow-inner flex items-center justify-center">
+              <div class="w-11/12 h-1 bg-sky-400/40 rounded-full"></div>
+            </div>
+          </div>
+
+          <div class="animate-breeze -mt-2 mx-auto w-11/12 h-36 bg-gradient-to-b from-sky-300/35 via-sky-200/15 to-transparent rounded-b-[60px] blur-md pointer-events-none"></div>
+
+          <div class="grid grid-cols-3 gap-3 -mt-20 relative z-20 px-2">
+            <div class="bg-white/95 backdrop-blur-md p-3 rounded-xl shadow-card border border-slate-100 text-center">
+              <div class="text-mitsu-red font-display font-extrabold text-base sm:text-lg">18 dB</div>
+              <div class="text-[11px] text-slate-500 font-medium">Siêu êm ái</div>
+            </div>
+            <div class="bg-white/95 backdrop-blur-md p-3 rounded-xl shadow-card border border-slate-100 text-center">
+              <div class="text-slate-900 font-display font-extrabold text-base sm:text-lg">-60%</div>
+              <div class="text-[11px] text-slate-500 font-medium">Điện năng tiêu thụ</div>
+            </div>
+            <div class="bg-white/95 backdrop-blur-md p-3 rounded-xl shadow-card border border-slate-100 text-center">
+              <div class="text-sky-600 font-display font-extrabold text-base sm:text-lg">99%</div>
+              <div class="text-[11px] text-slate-500 font-medium">Kháng khuẩn bụi mịn</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mt-8 pt-4 border-t border-slate-300/40">
+      <div class="flex items-center gap-2" id="hero-dots">
+        {slides.map((_s, i) => (
+          <button
+            type="button"
+            data-hero-dot={i}
+            class={i === 0 ? 'w-7 h-2 rounded-full bg-mitsu-red transition-all' : 'w-2 h-2 rounded-full bg-slate-400/60 hover:bg-slate-500 transition-all'}
+            aria-label={`Slide ${i + 1}`}
+          />
+        ))}
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="hero-prev" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-slate-200 flex items-center justify-center text-slate-700 transition-colors" aria-label="Slide trước">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" id="hero-next" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-slate-200 flex items-center justify-center text-slate-700 transition-colors" aria-label="Slide tiếp theo">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ slides }}>
+  (function () {
+    let currentSlide = 0;
+    const badgeEl = document.getElementById('hero-badge');
+    const titleEl = document.getElementById('hero-title');
+    const dotsWrap = document.getElementById('hero-dots');
+
+    function setHeroSlide(idx) {
+      currentSlide = (idx + slides.length) % slides.length;
+      if (badgeEl) badgeEl.textContent = slides[currentSlide].badge;
+      if (titleEl) titleEl.innerHTML = slides[currentSlide].titleHtml;
+      if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          dot.className =
+            i === currentSlide
+              ? 'w-7 h-2 rounded-full bg-mitsu-red transition-all'
+              : 'w-2 h-2 rounded-full bg-slate-400/60 hover:bg-slate-500 transition-all';
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-hero-dot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-hero-dot') || 0);
+        setHeroSlide(idx);
+      });
+    });
+
+    document.getElementById('hero-prev')?.addEventListener('click', () => setHeroSlide(currentSlide - 1));
+    document.getElementById('hero-next')?.addEventListener('click', () => setHeroSlide(currentSlide + 1));
+
+    setInterval(() => setHeroSlide(currentSlide + 1), 6000);
+  })();
+</script>
